@@ -1,6 +1,6 @@
 {
   "id": "cicd-aiops",
-  "name": "CICD AIops",
+  "name": "GitLab / Gitea CI Operations",
   "description": "Governed self-managed GitLab + Gitea CI/CD ops: pipelines, runners, artifacts, RCA. 28 tools.",
   "skills": [
     "./skills"
