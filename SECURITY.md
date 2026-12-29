@@ -15,7 +15,7 @@ zhouwei008@gmail.com. Please do not open public issues for exploitable bugs.
 - Per-target secrets — the GitLab personal/project access token or the Gitea
   access token — are stored **encrypted** in `~/.cicd-aiops/secrets.enc`
   (Fernet/AES-128-CBC+HMAC, key derived from a master password via scrypt),
-  file mode 600. Never plaintext on disk.
+  file mode 600. This protection covers the encrypted store file.
 - The token is presented as a `PRIVATE-TOKEN` header (GitLab) or an
   `Authorization: token` header (Gitea) at request time and held only in
   memory; secrets are never logged, echoed, or included in tool output.
