@@ -120,13 +120,29 @@ class CicdConnection:
                 status_code=resp.status_code,
                 path=path,
             )
-        if not resp.content:
+        # GitLab job traces and Gitea job logs are text, including empty logs.
+        if method == "GET" and "/jobs/" in path and path.endswith(("/trace", "/logs")):
+            return resp.text
+        read = method.upper() == "GET"
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            # Some endpoints (job traces/logs) return plain text — pass through.
-            return resp.text
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise CicdApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise CicdApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def get(self, path: str, **kwargs: Any) -> Any:
         return self._request("GET", path, **kwargs)
