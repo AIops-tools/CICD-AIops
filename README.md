@@ -189,20 +189,23 @@ from a master password via scrypt. This protection covers the encrypted store fi
   "mcpServers": {
     "cicd-aiops": {
       "command": "uvx",
-      "args": ["--from", "cicd-aiops", "cicd-aiops-mcp"],
-      "env": {
-        "CICD_AIOPS_MASTER_PASSWORD": "your-master-password"
-      }
+      "args": [
+        "--from",
+        "cicd-aiops==0.14.5",
+        "cicd-aiops-mcp"
+      ]
     }
   }
 }
 ```
 
-> **Env-block caveat**: MCP clients launch the server with a *minimal*
-> environment — your shell profile is not sourced. Anything the server needs
-> (`CICD_AIOPS_MASTER_PASSWORD`, `CICD_AIOPS_HOME`, and any optional
-> `CICD_AUDIT_APPROVED_BY` audit annotation) must be set in the `env` block
-> above, not in `~/.zshrc`.
+If the server needs to unlock `secrets.enc`, inject `CICD_AIOPS_MASTER_PASSWORD`
+at launch from a secret manager or a protected launcher. Check that the MCP
+client passes it to the server. Keep the value out of client JSON, shell
+history and logs. Restrict access to the process environment and its children.
+Client settings, legacy files and backups can contain plaintext even when
+the store is encrypted. Rotate exposed credentials and secure or remove old copies.
+
 
 Alternatively: `cicd-aiops mcp` (same server, CLI entry point).
 
